@@ -1,5 +1,7 @@
 # RustCode Plugins
 
+English · [日本語](README.ja.md)
+
 Official language packs and a controlled distribution format for reviewed official extensions for the [RustCode editor](https://github.com/nmk-3/RustCode). This repository is prepared for `nmk-3/RustCode-Plugins`; it does not replace the existing bundled language packs in the main editor repository.
 
 ## Supported packs
