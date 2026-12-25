@@ -1,0 +1,71 @@
+# RustCode Plugins
+
+Official language packs and a controlled distribution format for reviewed official extensions for the [RustCode editor](https://github.com/nmk-3/RustCode). This repository is prepared for `nmk-3/RustCode-Plugins`; it does not replace the existing bundled language packs in the main editor repository.
+
+## Supported packs
+
+English is built into RustCode and has no downloadable pack.
+
+| Plugin ID | Locale |
+| --- | --- |
+| `chinese-simplified-language-pack` | `zh-CN` |
+| `chinese-traditional-language-pack` | `zh-TW` |
+| `french-language-pack` | `fr` |
+| `german-language-pack` | `de` |
+| `japanese-language-pack` | `ja` |
+| `korean-language-pack` | `ko` |
+| `portuguese-brazil-language-pack` | `pt-BR` |
+| `russian-language-pack` | `ru` |
+| `spanish-language-pack` | `es` |
+
+Each language-pack source directory contains its existing `plugin.toml`, README and one JSON translation table. It contains no script, DLL, executable, permissions or external process. Existing custom plugins are not part of this project.
+
+## Release assets
+
+`release.json` binds one exact RustCode core version to a separate global release version. The initial snapshot targets RustCode **0.3.1** with pack release **v1.0.0**.
+
+For example, the Japanese update is `RustCode-v0.3.1-japanese-language-pack.json` plus `RustCode-v0.3.1-japanese-language-pack.json.sha256`. Each JSON asset consists solely of the validated source translation table, unchanged byte for byte. No archive or executable is required for updates. The app must independently validate the plugin identity, exact core version, GitHub release asset size and API SHA-256 digest before applying a translation. The sidecar is intended for manual integrity checks; never trust a mutable branch URL as an update source.
+
+Clients look up the latest stable release. Keep the full asset matrix for every supported core version and official plugin ID in each subsequent release, including unchanged extensions and all nine language packs. The current producer emits the complete matrix for exactly one core; multi-core support requires extending the producer/workflow or separately building and verifying all retained compatible assets before publication. For a new global tag, runtime receipts must identify that tag, but an installed plugin whose version is unchanged must retain its existing verified enrollment receipt. Do not rewrite or delete historic release assets/receipts; if runtime code or permissions change, increment that plugin version. Existing clients safely skip incompatible or missing assets.
+
+The published release must be stable, not a prerelease. The release tag is the global pack release version (`v1.0.0`), not the RustCode core version. A release for a different core version is not a compatible update. Existing bundled packs remain a fallback if no compatible official update is available.
+
+## Local verification
+
+Requires Python 3.11 or newer (standard library only, no pip dependencies).
+
+```sh
+python -B tests/test_build.py
+python -B tools/build.py validate --tag v1.0.0
+python -B tools/build.py build --tag v1.0.0 --output dist
+python -B tools/build.py verify --tag v1.0.0 --output dist
+```
+
+Choose a new output directory for each build; existing files are never overwritten. The scripts perform no network access, install, tag, push, or external publication. They reject invalid/duplicate JSON, missing/extra/locked keys, changed placeholders, unsafe characters, unexpected paths, incorrect IDs and versions, and invalid language-only or runtime manifests. With no optional runtime extensions, validated assets are exactly nine JSONs and nine matching SHA-256 sidecars. Each reviewed runtime extension adds a receipt, payload and manual-install ZIP with matching sidecars.
+
+## Maintainer workflow
+
+1. For the target core version, copy `docs/i18n-keys.json` from the exact RustCode source used for that release. Keep `catalog/locked-keys.json` in sync with the core's `i18n::LOCKED_KEYS`. The initial catalog is a snapshot from the local 0.3.1 preparation worktree; `catalog/source.json` records its base commit and digests, not a claim that the uncommitted snapshot was already published. Verify the snapshot against the final core release commit before publishing.
+2. For a new pack release, set canonical `core_version` and `pack_version` in `release.json` and update each pack manifest's version. Update the catalog binding and SHA-256 provenance when the core changes. Keep the locale identifiers fixed. Keep all security-sensitive English keys absent from translations; preserve placeholders, original line-break limits and readable text.
+3. Run local validation and CI. Review translations and any optional extension code and permissions before tagging.
+4. Once the repository has been created and connected by its owner, an explicitly pushed matching version tag causes GitHub Actions to validate, build, transfer and create a **draft** release only. The workflow checks the GitHub-reported SHA-256 digest and size of each draft asset. A failure leaves the draft unpublished. Verify all 18 language assets (plus exactly six for each approved runtime extension) and their target core version; only then may the owner publish the stable release manually. Before publishing a draft that includes a new or updated runtime extension, replace or supplement its default release description with the changes for each extension ID and version, including any permission changes. View changes in RustCode opens this exact official release page. Do not overwrite existing published assets. New corrections require a new pack release tag.
+
+## Optional official runtime extensions
+
+The initial v1.0.0 release contains **no runtime extension packages**. Fixtures used by the tests are not release assets. Language pack updates still fetch only the matching individual JSON. To prepare a reviewed official extension later, place its distributable files in `official-runtime/<canonical-id>/` with `plugin.toml` at the root. IDs are lowercase ASCII letters, digits, `_` or `-`, at most 64 characters; built-in language IDs are reserved. The manifest's plugin version is independent of the global release tag. Both versions, and the core version, use canonical three-part decimal components from 0 to 65535.
+
+For an extension ID `sample-tool` targeting RustCode 0.3.1, the release producer emits:
+
+- `RustCode-v0.3.1-sample-tool.receipt.json`: schema 1, exact ID, plugin/core versions, release tag and an ordered file list with relative path, byte length and SHA-256.
+- `RustCode-v0.3.1-sample-tool.plugin.json`: schema 1, the same ordered paths with exact file bytes in standard padded base64. This is the update payload, not a script to execute.
+- `RustCode-v0.3.1-sample-tool.zip`: deterministic manual-install archive, containing the identical file tree under `sample-tool/` and receipt bytes verbatim as `sample-tool/rustcode-official.json`.
+
+Each has its own SHA-256 sidecar. The app independently checks the pinned official release and receipt/payload integrity. For the initial manual install of an official extension, verify the official tagged download, extract the ZIP to a directory you own and choose the extracted ID folder in RustCode's plugin installation UI. Keep its receipt with the files. A receipt alone is not a signature or proof of enrollment: do not accept an edited receipt, a self-asserted official manifest ID, a mutable branch download, or unrelated user-created plugin as an official update target.
+
+The producer allows only bounded source, text and image/data files, never shipped executables, DLLs or arbitrary external commands. Path components are portable ASCII, 1–96 characters, with at most eight components and 240 bytes per relative path. No traversal, links, case-insensitive collision, Windows reserved names, `__pycache__` components or supplied `rustcode-official.json` is allowed. Each extension has at most 256 files, 499 combined file/directory entries (500 including the manual-install receipt) and 16 MiB total decoded bytes; its receipt and payload are limited to 512 KiB and 24 MiB respectively. A release is additionally limited to 16 runtime extensions and 128 MiB combined runtime assets to bound build memory.
+
+A Rhai entry is a relative `.rhai` file (default `main.rhai`); declarative-only contributions may omit it. A process plugin must declare `process` permission and exactly `["python", "relative.py"]`, `["python3", "relative.py"]` or `["node", "relative.js"]` (also `.mjs` or `.cjs`), with no flags, additional arguments, absolute paths or supplied executable. These package restrictions are not a sandbox for external code: review all code and dependencies before release. The editor must independently validate the package and obtain the applicable update and permission approvals before activating code; never grant new or expanded permissions silently. Unsupported, locally changed or unverified packages must not be automatically overwritten. Ordinary custom plugins remain outside this release mechanism.
+
+Before publishing any runtime extension, test its initial manual install, approval behavior, subsequent confirmed update, integrity failures and rollback on supported platforms using disposable installations. The local asset validation tests do not establish native updater behavior.
+
+License: MIT; see [LICENSE](LICENSE).
