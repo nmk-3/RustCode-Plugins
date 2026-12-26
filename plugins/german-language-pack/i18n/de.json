@@ -884,9 +884,8 @@
   "Use Regular Expression": "Regulären Ausdruck verwenden",
   "Use Regular Expression (Alt+R)": "Regulären Ausdruck verwenden (Alt+R)",
   "Use a pattern like \"*.rs\" or \"src/**/*.ts\"": "Verwenden Sie ein Muster wie „*.rs“ oder „src/**/*.ts“",
-  "Use completions, diagnostics and go to definition in Rust files.": "Vervollständigungen, Diagnosen und „Zur Definition wechseln“ in Rust-Dateien nutzen.",
+  "Use completions, diagnostics and go to definition in supported files.": "Vervollständigungen, Diagnosen und Zur-Definition-Wechsel in unterstützten Dateien nutzen.",
   "Use letters, digits, - and _ for the name. A template will be created and opened.": "Verwenden Sie für den Namen Buchstaben, Ziffern, - und _. Eine Vorlage wird erstellt und geöffnet.",
-  "Use rust-analyzer": "rust-analyzer verwenden",
   "Version {version}": "Version {version}",
   "View": "Ansicht",
   "View Inline": "Inline anzeigen",
@@ -1029,5 +1028,10 @@
   "The encoded document exceeds 8 MiB. Use Save As to export a copy to a new file.": "Das kodierte Dokument überschreitet 8 MiB. Verwenden Sie „Speichern unter“, um eine Kopie in eine neue Datei zu exportieren.",
   "Exported {path}. The document remains open with unsaved changes.": "{path} wurde exportiert. Das Dokument bleibt mit ungespeicherten Änderungen geöffnet.",
   "Official plugin {id} updated to {version}.": "Offizielles Plugin {id} auf {version} aktualisiert.",
-  "Could not update official plugin: {error}": "Offizielles Plugin konnte nicht aktualisiert werden: {error}"
+  "Could not update official plugin: {error}": "Offizielles Plugin konnte nicht aktualisiert werden: {error}",
+  "The update is complete.": "Das Update ist abgeschlossen.",
+  "View full changelog": "Vollständigen Änderungsverlauf ansehen",
+  "Finish or cancel text composition first.": "Bestätigen oder verwerfen Sie zuerst die laufende Texteingabe.",
+  "This document is too large to display safely. Its text is preserved.": "Dieses Dokument ist zu groß für eine sichere Anzeige. Sein Text bleibt unverändert erhalten.",
+  "This edit was not applied because it would make the document too large to display safely.": "Diese Änderung wurde nicht angewendet, da das Dokument dadurch zu groß für eine sichere Anzeige würde."
 }

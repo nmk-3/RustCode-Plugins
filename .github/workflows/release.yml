@@ -54,10 +54,10 @@ jobs:
           test "$GITHUB_REF_TYPE" = 'tag'
           test -s RELEASE_NOTES.md
           test "$(head -n 1 RELEASE_NOTES.md)" = "# RustCode Plugins $GITHUB_REF_NAME"
-          core=$(python3 -c 'import json; print(json.load(open("release.json"))["core_version"])')
+          cores=$(python3 -c 'import json; r=json.load(open("release.json")); print(", ".join([r["core_version"], *r.get("retained_cores", [])]))')
           gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/release-assets/* \
             --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
-            --title "RustCode official plugins $GITHUB_REF_NAME (core $core)" \
+            --title "RustCode official plugins $GITHUB_REF_NAME (cores $cores)" \
             --notes-file RELEASE_NOTES.md
       - name: Check GitHub asset digests while still a draft
         env:

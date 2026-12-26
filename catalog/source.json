@@ -1,8 +1,8 @@
 {
-  "core_version": "0.3.1",
+  "core_version": "0.3.2",
   "source_repository": "nmk-3/RustCode",
-  "source_base_commit": "85bb1599409ddd1a4701ee7c86b99e73c86807dc",
+  "source_base_commit": "fed6b823a07fafbe7ba497f6f27c12e7720b51ee",
   "source_i18n_rs_sha256": "f3cb16743cb8f36d75185b4d4a24370696045c0766dd9b72048cce20fb9592ab",
-  "i18n_keys_sha256": "2c4e92d204b15e27e85e3e6fa1b5c58ff99d8775f0e64822dd4fb74bd6439dec",
+  "i18n_keys_sha256": "2ef874efe7c0278f026594899b9d6d476115181ce7170730c148d0c403dd5f4d",
   "locked_keys_sha256": "45672483d7761b09dc3fd170fef0468928a7920021d9c8ea3dd8e4b4f622040e"
 }

@@ -74,18 +74,18 @@ class ValidationTests(unittest.TestCase):
     def test_reject_non_data_manifest(self):
         plugin, locale = "japanese-language-pack", "ja"
         raw = (ROOT / "plugins" / plugin / "plugin.toml").read_bytes()
-        _, pack_version = build.release(ROOT)
-        build.validate_manifest(raw, plugin, locale, pack_version)
+        _, _, manifest_version, _ = build.release_config(ROOT)
+        build.validate_manifest(raw, plugin, locale, manifest_version)
         for altered in (
             raw.replace(b'id = "japanese-language-pack"', b'id = "other"'),
             raw.replace(b'file = "i18n/ja.json"', b'file = "../secret.json"'),
             raw.replace(b'language = "ja"', b'language = "en"'),
-            raw.replace(f'version = "{pack_version}"'.encode(), b'version = "999.0.0"'),
+            raw.replace(f'version = "{manifest_version}"'.encode(), b'version = "999.0.0"'),
             b'main = "run.py"\n' + raw,
             b'permissions = ["network"]\n' + raw,
         ):
             with self.subTest(altered=altered[:60]), self.assertRaises(build.Invalid):
-                build.validate_manifest(altered, plugin, locale, pack_version)
+                build.validate_manifest(altered, plugin, locale, manifest_version)
 
 
 class ReleaseTests(unittest.TestCase):
@@ -95,17 +95,18 @@ class ReleaseTests(unittest.TestCase):
         self.path = Path(self.temp.name)
         self.root = self.path / "snapshot"
         self.root.mkdir()
-        for folder in ("catalog", "plugins"):
-            shutil.copytree(ROOT / folder, self.root / folder)
+        for folder in ("catalog", "plugins", "retained"):
+            if (ROOT / folder).exists():
+                shutil.copytree(ROOT / folder, self.root / folder)
         shutil.copy2(ROOT / "release.json", self.root / "release.json")
-        self.core, self.pack_version = build.release(self.root)
+        self.core, self.pack_version, self.manifest_version, self.retained = build.release_config(self.root)
         self.tag = f"v{self.pack_version}"
         self.output = self.path / "dist"
 
     def test_all_packs_build_exact_raw_assets_and_sidecars(self):
         build.build(self.root, self.output, self.tag)
         expected = build.verify(self.root, self.output, self.tag)
-        self.assertEqual(len(expected), 18)
+        self.assertEqual(len(expected), 18 * (1 + len(self.retained)))
         for plugin, locale in build.PACKS.items():
             name = build.asset_name(self.core, plugin)
             raw = (self.root / "plugins" / plugin / "i18n" / f"{locale}.json").read_bytes()
@@ -114,9 +115,47 @@ class ReleaseTests(unittest.TestCase):
                 (self.output / f"{name}.sha256").read_bytes(),
                 f"{build.hash_hex(raw)}  {name}\n".encode("ascii"),
             )
+        for old_core in self.retained:
+            folder = self.root / "retained" / old_core
+            provenance = json.loads((folder / "published-assets.json").read_bytes())
+            for name, digest in provenance["assets"].items():
+                raw = (self.output / name).read_bytes()
+                self.assertEqual(len(raw), digest["size"])
+                self.assertEqual(build.hash_hex(raw), digest["sha256"])
         # No existing output is overwritten, even if the contents are valid.
         with self.assertRaises(FileExistsError):
             build.build(self.root, self.output, self.tag)
+
+    def test_retained_sources_and_published_digests_are_required(self):
+        self.assertTrue(self.retained)
+        folder = self.root / "retained" / self.retained[0]
+        path = folder / "plugins" / "japanese-language-pack" / "i18n" / "ja.json"
+        original = path.read_bytes()
+        # Still valid JSON, but no longer the original published bytes.
+        path.write_bytes(original + b"\n")
+        with self.assertRaisesRegex(build.Invalid, "Historical asset"):
+            build.collect(self.root)
+        path.write_bytes(original)
+        provenance = folder / "published-assets.json"
+        original_meta = provenance.read_bytes()
+        data = json.loads(original_meta)
+        data["assets"].pop(next(iter(data["assets"])))
+        provenance.write_text(json.dumps(data), encoding="utf-8")
+        with self.assertRaisesRegex(build.Invalid, "Historical asset"):
+            build.collect(self.root)
+        provenance.write_bytes(original_meta)
+        build.collect(self.root)
+
+    def test_retained_core_list_is_exact_and_canonical(self):
+        path = self.root / "release.json"
+        old = path.read_bytes()
+        data = json.loads(old)
+        for versions in ([], [self.core], self.retained * 2, ["../foreign"], ["00.3.1"]):
+            with self.subTest(versions=versions), self.assertRaises(build.Invalid):
+                path.write_text(json.dumps({**data, "retained_cores": versions}), encoding="utf-8")
+                build.collect(self.root)
+        path.write_bytes(old)
+        build.collect(self.root)
 
     def test_wrong_tag_no_output(self):
         with self.assertRaises(build.Invalid):
@@ -360,14 +399,15 @@ class RuntimeTests(unittest.TestCase):
             self.collect()
 
     def test_runtime_assets_coexist_with_language_assets(self):
-        for folder in ("catalog", "plugins"):
-            shutil.copytree(ROOT / folder, self.root / folder)
+        for folder in ("catalog", "plugins", "retained"):
+            if (ROOT / folder).exists():
+                shutil.copytree(ROOT / folder, self.root / folder)
         shutil.copy2(ROOT / "release.json", self.root / "release.json")
-        core, version = build.release(self.root)
+        core, version, _, retained = build.release_config(self.root)
         output = self.root / "dist"
         build.build(self.root, output, f"v{version}")
         all_assets = build.verify(self.root, output, f"v{version}")
-        self.assertEqual(len(all_assets), 24)
+        self.assertEqual(len(all_assets), 18 * (1 + len(retained)) + 6)
         self.assertIn(f"RustCode-v{core}-{self.plugin}.receipt.json", all_assets)
 
 if __name__ == "__main__":

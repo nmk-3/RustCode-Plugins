@@ -884,9 +884,8 @@
   "Use Regular Expression": "정규식 사용",
   "Use Regular Expression (Alt+R)": "정규식 사용(Alt+R)",
   "Use a pattern like \"*.rs\" or \"src/**/*.ts\"": "\"*.rs\" 또는 \"src/**/*.ts\" 같은 패턴을 사용하세요",
-  "Use completions, diagnostics and go to definition in Rust files.": "Rust 파일에서 자동 완성, 진단, 정의로 이동을 사용합니다.",
+  "Use completions, diagnostics and go to definition in supported files.": "지원되는 파일에서 자동 완성, 진단, 정의로 이동을 사용합니다.",
   "Use letters, digits, - and _ for the name. A template will be created and opened.": "이름에는 영문자, 숫자, -, _를 사용하세요. 템플릿을 만들어 엽니다.",
-  "Use rust-analyzer": "rust-analyzer 사용",
   "Version {version}": "버전 {version}",
   "View": "보기",
   "View Inline": "인라인으로 보기",
@@ -1029,5 +1028,10 @@
   "The encoded document exceeds 8 MiB. Use Save As to export a copy to a new file.": "인코딩된 문서가 8 MiB를 초과합니다. 다른 이름으로 저장을 사용하여 새 파일에 복사본을 내보내세요.",
   "Exported {path}. The document remains open with unsaved changes.": "{path}을(를) 내보냈습니다. 문서는 저장되지 않은 변경 사항이 있는 채로 열려 있습니다.",
   "Official plugin {id} updated to {version}.": "공식 플러그인 {id}을(를) {version}(으)로 업데이트했습니다.",
-  "Could not update official plugin: {error}": "공식 플러그인을 업데이트할 수 없습니다: {error}"
+  "Could not update official plugin: {error}": "공식 플러그인을 업데이트할 수 없습니다: {error}",
+  "The update is complete.": "업데이트가 완료되었습니다.",
+  "View full changelog": "전체 변경 내역 보기",
+  "Finish or cancel text composition first.": "입력 중인 글자를 확정하거나 취소한 후 작업하세요.",
+  "This document is too large to display safely. Its text is preserved.": "이 문서는 너무 커서 안전하게 표시할 수 없습니다. 텍스트는 그대로 유지됩니다.",
+  "This edit was not applied because it would make the document too large to display safely.": "이 편집을 적용하면 문서가 너무 커져 안전하게 표시할 수 없으므로 적용하지 않았습니다."
 }

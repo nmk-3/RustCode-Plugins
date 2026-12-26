@@ -884,9 +884,8 @@
   "Use Regular Expression": "使用規則運算式",
   "Use Regular Expression (Alt+R)": "使用規則運算式 (Alt+R)",
   "Use a pattern like \"*.rs\" or \"src/**/*.ts\"": "請使用類似 \"*.rs\" 或 \"src/**/*.ts\" 的模式",
-  "Use completions, diagnostics and go to definition in Rust files.": "在 Rust 檔案中使用自動完成、診斷和移至定義。",
+  "Use completions, diagnostics and go to definition in supported files.": "在支援的檔案中使用自動完成、診斷和移至定義。",
   "Use letters, digits, - and _ for the name. A template will be created and opened.": "名稱請使用字母、數字、- 和 _。將建立並開啟範本。",
-  "Use rust-analyzer": "使用 rust-analyzer",
   "Version {version}": "版本 {version}",
   "View": "檢視",
   "View Inline": "內嵌檢視",
@@ -1029,5 +1028,10 @@
   "The encoded document exceeds 8 MiB. Use Save As to export a copy to a new file.": "編碼後的文件超過 8 MiB。請使用「另存新檔」將副本匯出至新檔案。",
   "Exported {path}. The document remains open with unsaved changes.": "已匯出 {path}。文件仍開啟且含有未儲存的變更。",
   "Official plugin {id} updated to {version}.": "官方外掛 {id} 已更新至 {version}。",
-  "Could not update official plugin: {error}": "無法更新官方外掛：{error}"
+  "Could not update official plugin: {error}": "無法更新官方外掛：{error}",
+  "The update is complete.": "更新已完成。",
+  "View full changelog": "查看完整更新記錄",
+  "Finish or cancel text composition first.": "請先確定或取消文字組字，再進行操作。",
+  "This document is too large to display safely. Its text is preserved.": "此文件過大，無法安全顯示。文字內容仍保留不變。",
+  "This edit was not applied because it would make the document too large to display safely.": "這次編輯會使文件過大而無法安全顯示，因此未套用。"
 }

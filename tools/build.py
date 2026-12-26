@@ -102,13 +102,36 @@ def exact_dir(path: Path, names: set[str]) -> None:
         reject(f"Unexpected/missing paths in {path}: {sorted(actual ^ names)}")
 
 
-def release(root: Path, tag: str | None = None) -> tuple[str, str]:
+def version_key(text: str) -> tuple[int, ...]:
+    return tuple(int(n) for n in version(text).split("."))
+
+
+def release_config(root: Path, tag: str | None = None) -> tuple[str, str, str, list[str]]:
     data = parse_json(read(root / "release.json", 4096))
-    if not isinstance(data, dict) or set(data) != {"core_version", "pack_version"}:
-        reject("release.json must contain only core_version and pack_version")
+    if not isinstance(data, dict):
+        reject("Invalid release.json")
+    fields = {"core_version", "pack_version"}
+    if set(data) not in (fields, fields | {"manifest_version", "retained_cores"}):
+        reject("Unexpected or missing release configuration fields")
     core, pack = version(data["core_version"]), version(data["pack_version"])
+    # Legacy snapshots used the global release tag as the stock manifest version.
+    # New releases must keep the exact shipped manifest version independently.
+    manifest = version(data.get("manifest_version", pack))
+    versions = data.get("retained_cores", [])
+    if not isinstance(versions, list) or len(versions) > 4:
+        reject("Expected a bounded list of retained core versions")
+    retained = [version(v) for v in versions]
+    if retained != sorted(set(retained), key=version_key) or any(
+        version_key(v) >= version_key(core) for v in retained
+    ):
+        reject("Retained cores must be unique ordered older versions")
     if tag is not None and tag != f"v{pack}":
         reject(f"Tag must be v{pack}")
+    return core, pack, manifest, retained
+
+
+def release(root: Path, tag: str | None = None) -> tuple[str, str]:
+    core, pack, _, _ = release_config(root, tag)
     return core, pack
 
 
@@ -213,15 +236,15 @@ def validate_translation(data: bytes, keys: set[str], locked: set[str]) -> None:
             reject(f"Placeholder mismatch: {key!r}")
 
 
-def validate_manifest(raw: bytes, plugin: str, locale: str, pack_version: str) -> None:
+def validate_manifest(raw: bytes, plugin: str, locale: str, manifest_version: str) -> None:
     if plugin not in PACKS or PACKS[plugin] != locale:
         reject("Unexpected official plugin ID/locale")
     manifest = tomllib.loads(raw.decode("utf-8"))
     fields = {"id", "name", "version", "description", "author", "contributes"}
     if set(manifest) != fields or manifest["id"] != plugin or manifest["author"] != "RustCode":
         reject(f"Invalid or non-data-only manifest: {plugin}")
-    if version(manifest["version"]) != pack_version:
-        reject(f"Manifest version does not match pack release: {plugin}")
+    if version(manifest["version"]) != manifest_version:
+        reject(f"Manifest version does not match shipped stock version: {plugin}")
     if any(not isinstance(manifest[k], str) or not manifest[k].strip() for k in ("name", "description")):
         reject(f"Missing manifest metadata: {plugin}")
     contributes = manifest["contributes"]
@@ -483,9 +506,8 @@ def collect_runtime(root: Path, core: str, tag: str) -> dict[str, bytes]:
 
 
 
-def collect(root: Path, tag: str | None = None) -> dict[str, bytes]:
-    """Validate the entire snapshot before emitting any bytes."""
-    core, pack_version = release(root, tag)
+def language_assets(root: Path, core: str, manifest_version: str) -> dict[str, bytes]:
+    """Validate every language against the exact corresponding core catalog."""
     keys, locked = catalog(root, core)
     exact_dir(root / "plugins", set(PACKS))
     assets = {}
@@ -494,13 +516,62 @@ def collect(root: Path, tag: str | None = None) -> dict[str, bytes]:
         exact_dir(folder, {"README.md", "plugin.toml", "i18n"})
         exact_dir(folder / "i18n", {f"{locale}.json"})
         read(folder / "README.md")
-        validate_manifest(read(folder / "plugin.toml", 8192), plugin, locale, pack_version)
+        validate_manifest(read(folder / "plugin.toml", 8192), plugin, locale, manifest_version)
         raw = read(folder / "i18n" / f"{locale}.json")
         validate_translation(raw, keys, locked)
         asset = asset_name(core, plugin)
         assets[asset] = raw
         assets[f"{asset}.sha256"] = f"{hash_hex(raw)}  {asset}\n".encode("ascii")
-    assets.update(collect_runtime(root, core, f"v{pack_version}"))
+    return assets
+
+
+def retained_language_assets(root: Path, core: str, pack_version: str) -> dict[str, bytes]:
+    # Retained language sources are immutable historical snapshots, not updates
+    # to an older core. Their assets must match published GitHub metadata.
+    exact_dir(root, {"catalog", "plugins", "release.json", "published-assets.json"})
+    old_core, old_pack, manifest, older = release_config(root)
+    if old_core != core or older or version_key(old_pack) >= version_key(pack_version):
+        reject("Invalid historical language snapshot")
+    assets = language_assets(root, core, manifest)
+    metadata = parse_json(read(root / "published-assets.json", 8192))
+    if (
+        not isinstance(metadata, dict)
+        or set(metadata) != {"repository", "tag", "assets"}
+        or metadata["repository"] != REPOSITORY
+        or metadata["tag"] != f"v{old_pack}"
+        or not isinstance(metadata["assets"], dict)
+        or set(metadata["assets"]) != set(assets)
+    ):
+        reject("Historical asset provenance must cover the exact published release")
+    for name, raw in assets.items():
+        item = metadata["assets"][name]
+        if (
+            not isinstance(item, dict)
+            or set(item) != {"size", "sha256"}
+            or type(item["size"]) is not int
+            or item["size"] != len(raw)
+            or item["sha256"] != hash_hex(raw)
+        ):
+            reject(f"Historical asset size or SHA-256 mismatch: {name}")
+    return assets
+
+
+def collect(root: Path, tag: str | None = None) -> dict[str, bytes]:
+    """Validate the complete current and retained matrix before emitting bytes."""
+    core, pack_version, manifest, retained = release_config(root, tag)
+    assets = language_assets(root, core, manifest)
+    historical = root / "retained"
+    if retained or historical.exists() or historical.is_symlink():
+        exact_dir(historical, set(retained))
+    for old_core in retained:
+        for name, raw in retained_language_assets(historical / old_core, old_core, pack_version).items():
+            if name in assets:
+                reject("Duplicate retained language asset")
+            assets[name] = raw
+    for name, raw in collect_runtime(root, core, f"v{pack_version}").items():
+        if name in assets:
+            reject("Duplicate official asset")
+        assets[name] = raw
     return assets
 
 
@@ -573,9 +644,10 @@ def main() -> int:
             if args.metadata is None or args.tag is None:
                 reject("verify-api requires --metadata and --tag")
             verify_api(ROOT, args.output, args.tag, args.metadata)
-        core, pack_version = release(ROOT, args.tag)
-        print(f"OK: RustCode {core}, pack release v{pack_version}; "
-              f"{len(PACKS)} language packs; optional official runtime assets validated ({args.command})")
+        core, pack_version, _, retained = release_config(ROOT, args.tag)
+        print(f"OK: RustCode cores {', '.join([core, *retained])}, pack release v{pack_version}; "
+              f"{len(PACKS) * (1 + len(retained))} language packs; "
+              f"optional official runtime assets validated ({args.command})")
     except (Invalid, ValueError, TypeError, OSError) as error:
         print(f"ERROR: {ascii(str(error))}", file=sys.stderr)
         return 1

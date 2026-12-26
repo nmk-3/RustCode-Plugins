@@ -1,27 +1,27 @@
-# RustCode Plugins v1.0.0
+# RustCode Plugins v1.0.1
 
 ## English
 
-Initial official language-pack release for **RustCode v0.3.1** (exact core-version compatibility).
+Official language-pack compatibility update for **RustCode v0.3.2**, retaining the complete language asset set for **v0.3.1**.
 
-- Nine verified language packs: Japanese, Simplified Chinese, Traditional Chinese, Korean, French, German, Spanish, Brazilian Portuguese and Russian. English remains built into RustCode.
-- Each language is distributed separately as a raw translation JSON with its matching SHA-256 file: **18 release assets in total**.
-- The translation tables are checked against the v0.3.1 translation catalog, including placeholder compatibility, size limits and security-sensitive keys that must remain in English.
-- This release contains **no executable or runtime-extension production assets**. Existing bundled language packs and personal plugins remain separate.
+- All nine language packs match the new core's translation catalog and shipped manifest/translation fingerprints, including new editor and language-server messages. English remains built into RustCode.
+- The current catalog includes 1,107 UI keys, of which 73 security-sensitive keys remain fixed in English. Placeholders, size limits and data-only manifests are checked.
+- Nine JSON translation assets and matching SHA-256 sidecars for each core version: **36 release assets in total**. The 18 v0.3.1 assets exactly match the published v1.0.0 release's byte lengths and SHA-256 digests. The original release is unchanged.
+- No executable or runtime-extension production assets are included. Existing bundled language packs and personal plugins remain separate.
 
-Use only files compatible with your exact RustCode version and verify their SHA-256 before manual use. A compatible app can verify the official release assets independently. Packaging validation does not establish that a live update on every supported OS has succeeded.
+Use only the assets for your exact RustCode version. Verify SHA-256 before manual use. The application independently verifies compatible official release assets. Packaging validation does not establish that a live update on every supported OS has succeeded.
 
-[English README](https://github.com/nmk-3/RustCode-Plugins/blob/v1.0.0/README.md) · [RustCode](https://github.com/nmk-3/RustCode)
+[English README](https://github.com/nmk-3/RustCode-Plugins/blob/v1.0.1/README.md) · [RustCode](https://github.com/nmk-3/RustCode)
 
 ## 日本語
 
-**RustCode v0.3.1** 専用の公式言語パック初回リリースです。本体バージョンの完全一致が必要です。
+**RustCode v0.3.2** 対応の公式言語パック更新です。**v0.3.1** 向けの言語パック配布物もすべて維持します。
 
-- 検証済みの9言語パック：日本語、中国語（簡体字・繁体字）、韓国語、フランス語、ドイツ語、スペイン語、ポルトガル語（ブラジル）、ロシア語。英語は引き続き RustCode 本体に内蔵されています。
-- 各言語は個別の翻訳 JSON と対応する SHA-256 ファイルで配布し、**配布物は計18点**です。
-- v0.3.1 の翻訳カタログと照合し、プレースホルダーの一致、サイズ上限、安全上英語に固定するキーなどを検証しています。
-- 今回は **実行ファイルやランタイム拡張機能の本番配布物を含みません**。既存の同梱言語パックと個人用プラグインは別扱いです。
+- 新しいエディターと言語サーバーの文言を含む本体の翻訳カタログ、および同梱マニフェスト・翻訳のフィンガープリントと9言語すべてが一致します。英語は引き続き RustCode 本体に内蔵されています。
+- 現行カタログの1,107キーのうち、安全上の73キーは英語固定のままです。プレースホルダー、サイズ上限、データ専用マニフェストを検証しています。
+- 本体ごとに9個の翻訳 JSON と対応する SHA-256 ファイルを用意し、**配布物は計36点**です。v0.3.1 向け18点は、公開済み v1.0.0 の資産サイズと SHA-256 に完全一致します。旧リリースは変更していません。
+- 実行ファイルやランタイム拡張機能の本番配布物はありません。同梱言語パックと個人用プラグインは別扱いです。
 
-手動で利用する場合は、ご使用の RustCode と完全に互換性のある配布物を選び、SHA-256 を照合してください。対応するアプリでは公式リリース配布物の独立した検証が可能です。配布物の検証は、すべての対応 OS で実際の更新が成功したことを意味するものではありません。
+ご使用の RustCode と完全一致する配布物を選び、手動利用時は SHA-256 を照合してください。対応するアプリは公式配布物を独立検証します。配布物の検証は、すべての対応 OS で実際の更新が成功したことを意味するものではありません。
 
-[日本語 README](https://github.com/nmk-3/RustCode-Plugins/blob/v1.0.0/README.ja.md) · [RustCode](https://github.com/nmk-3/RustCode)
+[日本語 README](https://github.com/nmk-3/RustCode-Plugins/blob/v1.0.1/README.ja.md) · [RustCode](https://github.com/nmk-3/RustCode)

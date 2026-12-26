@@ -884,9 +884,8 @@
   "Use Regular Expression": "Usar Expressão Regular",
   "Use Regular Expression (Alt+R)": "Usar Expressão Regular (Alt+R)",
   "Use a pattern like \"*.rs\" or \"src/**/*.ts\"": "Use um padrão como \"*.rs\" ou \"src/**/*.ts\"",
-  "Use completions, diagnostics and go to definition in Rust files.": "Use autocompletar, diagnósticos e ir para definição em arquivos Rust.",
+  "Use completions, diagnostics and go to definition in supported files.": "Use autocompletar, diagnósticos e ir para definição nos arquivos compatíveis.",
   "Use letters, digits, - and _ for the name. A template will be created and opened.": "Use letras, dígitos, - e _ no nome. Um modelo será criado e aberto.",
-  "Use rust-analyzer": "Usar rust-analyzer",
   "Version {version}": "Versão {version}",
   "View": "Exibir",
   "View Inline": "Exibir em Linha",
@@ -1029,5 +1028,10 @@
   "The encoded document exceeds 8 MiB. Use Save As to export a copy to a new file.": "O documento codificado excede 8 MiB. Use Salvar como para exportar uma cópia para um novo arquivo.",
   "Exported {path}. The document remains open with unsaved changes.": "{path} foi exportado. O documento permanece aberto com alterações não salvas.",
   "Official plugin {id} updated to {version}.": "Plugin oficial {id} atualizado para {version}.",
-  "Could not update official plugin: {error}": "Não foi possível atualizar o plugin oficial: {error}"
+  "Could not update official plugin: {error}": "Não foi possível atualizar o plugin oficial: {error}",
+  "The update is complete.": "A atualização foi concluída.",
+  "View full changelog": "Ver histórico completo de alterações",
+  "Finish or cancel text composition first.": "Confirme ou cancele primeiro a composição do texto.",
+  "This document is too large to display safely. Its text is preserved.": "Este documento é grande demais para ser exibido com segurança. O texto permanece intacto.",
+  "This edit was not applied because it would make the document too large to display safely.": "Esta alteração não foi aplicada porque deixaria o documento grande demais para ser exibido com segurança."
 }

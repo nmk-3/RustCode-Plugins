@@ -1,0 +1,78 @@
+{
+  "repository": "nmk-3/RustCode-Plugins",
+  "tag": "v1.0.0",
+  "assets": {
+    "RustCode-v0.3.1-chinese-simplified-language-pack.json": {
+      "size": 68930,
+      "sha256": "f60fa9324d7e7010c034fd00512caf6ee9689e00a76267b64a6a84540edd1441"
+    },
+    "RustCode-v0.3.1-chinese-simplified-language-pack.json.sha256": {
+      "size": 120,
+      "sha256": "20bc8e62d49ca9f3d975be1d1dc7c4877f113d1acb799b6f7827af6cd38c9f2c"
+    },
+    "RustCode-v0.3.1-chinese-traditional-language-pack.json": {
+      "size": 69655,
+      "sha256": "ebf99fc5b06aa3c32ccb516967fdd77ec81a947612e32029073322c7b9cacdca"
+    },
+    "RustCode-v0.3.1-chinese-traditional-language-pack.json.sha256": {
+      "size": 121,
+      "sha256": "1cea18fd843d6e035d44fe1d6feb72e349d246c9ff611541e83a43eac24be069"
+    },
+    "RustCode-v0.3.1-french-language-pack.json": {
+      "size": 80836,
+      "sha256": "a2bbfdf22c3bdf3a1e5db5738130a9b11cc40bf8441aa1675968818b1f7dafe5"
+    },
+    "RustCode-v0.3.1-french-language-pack.json.sha256": {
+      "size": 108,
+      "sha256": "0d930e6206c09fc50d42b8f968e829b4fdf56635737ce1587299ff9a69e1ec7b"
+    },
+    "RustCode-v0.3.1-german-language-pack.json": {
+      "size": 79137,
+      "sha256": "e4b7b76d00e2728cf94b5286ecc04b16a6900ef8dd5cb2b650e584a1c2ac948e"
+    },
+    "RustCode-v0.3.1-german-language-pack.json.sha256": {
+      "size": 108,
+      "sha256": "67de0a3506d8344ee67661709a421e30b1c24994118b2da76ddab94587f26bfb"
+    },
+    "RustCode-v0.3.1-japanese-language-pack.json": {
+      "size": 84496,
+      "sha256": "4bec91cbf19d978ba19f00796f559f5a54aacd7805d7d1d09b5080f1fe400191"
+    },
+    "RustCode-v0.3.1-japanese-language-pack.json.sha256": {
+      "size": 110,
+      "sha256": "c069d1ceb72224f5404954ab78327589289c9099c3beb189bbe2a20ce88627b4"
+    },
+    "RustCode-v0.3.1-korean-language-pack.json": {
+      "size": 80446,
+      "sha256": "6986bdd63a104f8e9823d6f88e9f751fe7aa266a91a891d24caa50646f8eb540"
+    },
+    "RustCode-v0.3.1-korean-language-pack.json.sha256": {
+      "size": 108,
+      "sha256": "6001302c9d2afd01bb60afaa146bc80f73e5aef47b4cf33b19f18c2dbdc569e0"
+    },
+    "RustCode-v0.3.1-portuguese-brazil-language-pack.json": {
+      "size": 76918,
+      "sha256": "d8a752459940be02d4e251e6b78cbe21a06ca90971ae5be9a5df88168267a83a"
+    },
+    "RustCode-v0.3.1-portuguese-brazil-language-pack.json.sha256": {
+      "size": 119,
+      "sha256": "de4709676697f15df18db5a3c34577bc5fdffbf94fe81a95d6fb2d581e3463cf"
+    },
+    "RustCode-v0.3.1-russian-language-pack.json": {
+      "size": 100675,
+      "sha256": "75fff0cc1bbd398b919d986e975e6e8eed6cb8f7c5f3003d5a83fe07a80f5521"
+    },
+    "RustCode-v0.3.1-russian-language-pack.json.sha256": {
+      "size": 109,
+      "sha256": "31ad2c5a9e7b1b83d18d929ea94bc985c383ec6e81bb683da2cbc453284ba101"
+    },
+    "RustCode-v0.3.1-spanish-language-pack.json": {
+      "size": 77880,
+      "sha256": "c6cf10de830ea5864efd56c3f969cd9dcbc8b09a0df9e3de9018f6effddb52ca"
+    },
+    "RustCode-v0.3.1-spanish-language-pack.json.sha256": {
+      "size": 109,
+      "sha256": "65306a259c85cea70a66f62958aa369a8bc29f540d4751338b118902bfa38b71"
+    }
+  }
+}

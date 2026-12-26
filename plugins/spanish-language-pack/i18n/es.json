@@ -884,9 +884,8 @@
   "Use Regular Expression": "Usar expresión regular",
   "Use Regular Expression (Alt+R)": "Usar expresión regular (Alt+R)",
   "Use a pattern like \"*.rs\" or \"src/**/*.ts\"": "Usa un patrón como \"*.rs\" o \"src/**/*.ts\"",
-  "Use completions, diagnostics and go to definition in Rust files.": "Usa sugerencias, diagnósticos e ir a definición en archivos Rust.",
+  "Use completions, diagnostics and go to definition in supported files.": "Usa sugerencias, diagnósticos e ir a definición en los archivos compatibles.",
   "Use letters, digits, - and _ for the name. A template will be created and opened.": "Usa letras, dígitos, - y _ para el nombre. Se creará y abrirá una plantilla.",
-  "Use rust-analyzer": "Usar rust-analyzer",
   "Version {version}": "Versión {version}",
   "View": "Ver",
   "View Inline": "Ver en línea",
@@ -1029,5 +1028,10 @@
   "The encoded document exceeds 8 MiB. Use Save As to export a copy to a new file.": "El documento codificado supera los 8 MiB. Usa Guardar como para exportar una copia a un archivo nuevo.",
   "Exported {path}. The document remains open with unsaved changes.": "Se exportó {path}. El documento sigue abierto con cambios sin guardar.",
   "Official plugin {id} updated to {version}.": "Plugin oficial {id} actualizado a {version}.",
-  "Could not update official plugin: {error}": "No se pudo actualizar el plugin oficial: {error}"
+  "Could not update official plugin: {error}": "No se pudo actualizar el plugin oficial: {error}",
+  "The update is complete.": "La actualización ha finalizado.",
+  "View full changelog": "Ver el historial completo de cambios",
+  "Finish or cancel text composition first.": "Confirme o cancele primero la composición del texto.",
+  "This document is too large to display safely. Its text is preserved.": "Este documento es demasiado grande para mostrarlo de forma segura. Su texto se conserva.",
+  "This edit was not applied because it would make the document too large to display safely.": "No se aplicó esta edición porque el documento quedaría demasiado grande para mostrarlo de forma segura."
 }
