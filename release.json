@@ -1,8 +1,9 @@
 {
-  "core_version": "0.3.2",
-  "pack_version": "1.0.1",
+  "core_version": "0.3.3",
+  "pack_version": "1.0.2",
   "manifest_version": "1.0.0",
   "retained_cores": [
-    "0.3.1"
+    "0.3.1",
+    "0.3.2"
   ]
 }
