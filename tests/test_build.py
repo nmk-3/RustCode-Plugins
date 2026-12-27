@@ -127,14 +127,26 @@ class ReleaseTests(unittest.TestCase):
             build.build(self.root, self.output, self.tag)
 
     def test_retained_sources_and_published_digests_are_required(self):
-        self.assertTrue(self.retained)
-        folder = self.root / "retained" / self.retained[0]
+        if self.retained:
+            folder = self.root / "retained" / self.retained[0]
+
+            def check():
+                return build.collect(self.root)
+        else:
+            # Future target-only releases still keep the old provenance verifier.
+            historical = self.root / "retained"
+            if not historical.exists() or not any(historical.iterdir()):
+                self.skipTest("No historical snapshots in this fixture")
+            folder = sorted(historical.iterdir())[0]
+
+            def check():
+                return build.retained_language_assets(folder, folder.name, self.pack_version)
         path = folder / "plugins" / "japanese-language-pack" / "i18n" / "ja.json"
         original = path.read_bytes()
         # Still valid JSON, but no longer the original published bytes.
         path.write_bytes(original + b"\n")
         with self.assertRaisesRegex(build.Invalid, "Historical asset"):
-            build.collect(self.root)
+            check()
         path.write_bytes(original)
         provenance = folder / "published-assets.json"
         original_meta = provenance.read_bytes()
@@ -142,20 +154,111 @@ class ReleaseTests(unittest.TestCase):
         data["assets"].pop(next(iter(data["assets"])))
         provenance.write_text(json.dumps(data), encoding="utf-8")
         with self.assertRaisesRegex(build.Invalid, "Historical asset"):
-            build.collect(self.root)
+            check()
         provenance.write_bytes(original_meta)
-        build.collect(self.root)
+        check()
 
     def test_retained_core_list_is_exact_and_canonical(self):
         path = self.root / "release.json"
         old = path.read_bytes()
         data = json.loads(old)
-        for versions in ([], [self.core], self.retained * 2, ["../foreign"], ["00.3.1"]):
+        invalid = [[self.core], ["../foreign"], ["00.3.1"]]
+        invalid += [[], self.retained * 2] if self.retained else [["0.0.0"]]
+        for versions in invalid:
             with self.subTest(versions=versions), self.assertRaises(build.Invalid):
                 path.write_text(json.dumps({**data, "retained_cores": versions}), encoding="utf-8")
                 build.collect(self.root)
         path.write_bytes(old)
         build.collect(self.root)
+
+    def future_config(self, core, manifest):
+        return {
+            "core_version": core,
+            "pack_version": "1.0.3",
+            "manifest_version": manifest,
+            "retained_cores": [],
+        }
+
+    def test_future_release_requires_explicit_single_core(self):
+        path = self.root / "release.json"
+        data = self.future_config(self.core, self.manifest_version)
+        path.write_text(json.dumps(data), encoding="utf-8")
+        self.assertEqual(build.release_config(self.root), (
+            self.core, "1.0.3", self.manifest_version, [],
+        ))
+        for wrong in (
+            {"core_version": self.core, "pack_version": "1.0.3"},
+            {**data, "retained_cores": ["0.3.1"]},
+        ):
+            with self.subTest(config=wrong), self.assertRaises(build.Invalid):
+                path.write_text(json.dumps(wrong), encoding="utf-8")
+                build.release_config(self.root)
+
+    def test_future_older_core_correction_emits_only_target_assets(self):
+        # In this repository both older and newer historical snapshots may
+        # exist relative to the requested target. None is emitted implicitly.
+        historic = self.root / "retained"
+        if not historic.exists() or not any(historic.iterdir()):
+            self.skipTest("No old-core snapshot available for correction fixture")
+        oldest = sorted(historic.iterdir())[0]
+        target, _, manifest, _ = build.release_config(oldest)
+        for folder in ("catalog", "plugins"):
+            shutil.copytree(oldest / folder, self.root / folder, dirs_exist_ok=True)
+        data = self.future_config(target, manifest)
+        (self.root / "release.json").write_text(json.dumps(data), encoding="utf-8")
+        # Ensure there is an archived newer core even if the fixture evolves.
+        newer = historic / "65535.65535.65535"
+        newer.mkdir(exist_ok=True)
+        marker = newer / "archive-only.txt"
+        marker.write_bytes(b"archived; not a distributable asset")
+        before = {p.relative_to(historic): p.read_bytes() for p in historic.rglob("*") if p.is_file()}
+        with mock.patch.object(build, "retained_language_assets", side_effect=AssertionError("Archive must not be collected")):
+            build.build(self.root, self.output, "v1.0.3")
+            expected = build.verify(self.root, self.output, "v1.0.3")
+            names = {build.asset_name(target, plugin) for plugin in build.PACKS}
+            self.assertEqual(set(expected), names | {f"{name}.sha256" for name in names})
+            self.assertEqual(len(expected), 18)
+            for plugin, locale in build.PACKS.items():
+                name = build.asset_name(target, plugin)
+                self.assertEqual(expected[name], (
+                    self.root / "plugins" / plugin / "i18n" / f"{locale}.json"
+                ).read_bytes())
+            meta = {
+                "tag_name": "v1.0.3", "draft": True, "prerelease": False,
+                "assets": [
+                    {"name": name, "size": len(raw), "state": "uploaded",
+                     "digest": f"sha256:{build.hash_hex(raw)}"}
+                    for name, raw in expected.items()
+                ],
+            }
+            metadata = self.path / "future-metadata.json"
+            metadata.write_text(json.dumps(meta), encoding="utf-8")
+            build.verify_api(self.root, self.output, "v1.0.3", metadata)
+            meta["assets"].append({
+                "name": build.asset_name(newer.name, "japanese-language-pack"),
+                "size": 1, "state": "uploaded", "digest": f"sha256:{build.hash_hex(b'x')}",
+            })
+            metadata.write_text(json.dumps(meta), encoding="utf-8")
+            with self.assertRaises(build.Invalid):
+                build.verify_api(self.root, self.output, "v1.0.3", metadata)
+        self.assertEqual(before, {
+            p.relative_to(historic): p.read_bytes() for p in historic.rglob("*") if p.is_file()
+        })
+
+    def test_future_archive_rejects_unexpected_top_level_paths(self):
+        path = self.root / "release.json"
+        path.write_text(json.dumps(self.future_config(self.core, self.manifest_version)), encoding="utf-8")
+        historic = self.root / "retained"
+        historic.mkdir(exist_ok=True)
+        invalid = historic / "not-a-core"
+        invalid.mkdir()
+        with self.assertRaises(build.Invalid):
+            build.collect(self.root, "v1.0.3")
+        invalid.rmdir()
+        invalid = historic / "65535.65535.65535"
+        invalid.write_text("not an ordinary directory", encoding="utf-8")
+        with self.assertRaises(build.Invalid):
+            build.collect(self.root, "v1.0.3")
 
     def test_wrong_tag_no_output(self):
         with self.assertRaises(build.Invalid):

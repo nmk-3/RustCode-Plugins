@@ -106,6 +106,12 @@ def version_key(text: str) -> tuple[int, ...]:
     return tuple(int(n) for n in version(text).split("."))
 
 
+def single_core_release(pack: str) -> bool:
+    # v1.0.2 and earlier remain reproducible. Each later release targets
+    # exactly one core; an older core is also a legitimate target.
+    return version_key(pack) > (1, 0, 2)
+
+
 def release_config(root: Path, tag: str | None = None) -> tuple[str, str, str, list[str]]:
     data = parse_json(read(root / "release.json", 4096))
     if not isinstance(data, dict):
@@ -125,6 +131,8 @@ def release_config(root: Path, tag: str | None = None) -> tuple[str, str, str, l
         version_key(v) >= version_key(core) for v in retained
     ):
         reject("Retained cores must be unique ordered older versions")
+    if single_core_release(pack) and ("retained_cores" not in data or retained):
+        reject("Releases after v1.0.2 must explicitly declare retained_cores: []")
     if tag is not None and tag != f"v{pack}":
         reject(f"Tag must be v{pack}")
     return core, pack, manifest, retained
@@ -562,7 +570,16 @@ def collect(root: Path, tag: str | None = None) -> dict[str, bytes]:
     assets = language_assets(root, core, manifest)
     historical = root / "retained"
     if retained or historical.exists() or historical.is_symlink():
-        exact_dir(historical, set(retained))
+        if single_core_release(pack_version):
+            # Keep old source snapshots without traversing or distributing
+            # their contents. They may correspond to an older, equal, or
+            # newer core than the target of this particular correction.
+            ordinary(historical, directory=True)
+            for snapshot in historical.iterdir():
+                version(snapshot.name)
+                ordinary(snapshot, directory=True)
+        else:
+            exact_dir(historical, set(retained))
     for old_core in retained:
         for name, raw in retained_language_assets(historical / old_core, old_core, pack_version).items():
             if name in assets:
