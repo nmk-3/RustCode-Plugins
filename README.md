@@ -24,13 +24,13 @@ Each language-pack source directory contains its existing `plugin.toml`, README 
 
 ## Release assets
 
-`release.json` binds the current RustCode core to an independent stable release version and explicitly lists retained older cores. Release **v1.0.5** targets RustCode **1.0.1** only, with no retained cores in the release assets. Earlier compatible assets remain in their original published releases. The stock manifest version remains 1.0.0, matching the manifests shipped in the editor; it is independent of the global release tag.
+`release.json` binds the current RustCode core to an independent stable release version and explicitly lists retained older cores. Release **v1.0.6** targets RustCode **1.1.0** only, with no retained cores in the release assets. Earlier compatible assets remain in their original published releases. The stock manifest version remains 1.0.0, matching the manifests shipped in the editor; it is independent of the global release tag.
 
-For example, the Japanese update for RustCode 1.0.1 is `RustCode-v1.0.1-japanese-language-pack.json` plus `RustCode-v1.0.1-japanese-language-pack.json.sha256`. Each JSON asset consists solely of the validated source translation table, unchanged byte for byte. No archive or executable is required for updates. The app must independently validate the plugin identity, exact core version, GitHub release asset size and API SHA-256 digest before applying a translation. The sidecar is intended for manual integrity checks; never trust a mutable branch URL as an update source.
+For example, the Japanese update for RustCode 1.1.0 is `RustCode-v1.1.0-japanese-language-pack.json` plus `RustCode-v1.1.0-japanese-language-pack.json.sha256`. Each JSON asset consists solely of the validated source translation table, unchanged byte for byte. No archive or executable is required for updates. The app must independently validate the plugin identity, exact core version, GitHub release asset size and API SHA-256 digest before applying a translation. The sidecar is intended for manual integrity checks; never trust a mutable branch URL as an update source.
 
 Through v1.0.2, releases include the current core plus each explicitly retained historical source snapshot under `retained/<core>/`, validated against its own catalog and published asset SHA-256 digests and sizes. All 36 retained v0.3.1 and v0.3.2 assets are reproduced byte for byte; the v0.3.3 asset names use the same validated translation contents as v0.3.2. **Starting with v1.0.3, include only the target core's assets.** Set `retained_cores` explicitly to `[]`; the generator refuses a nonempty list for later release tags. Keep historical snapshots and published releases unchanged. Any compatible core, including an older core needing a correction, may be the sole target. There are no published runtime extensions yet; optional reviewed runtime packages also target only that core. Do not rewrite or delete historic release assets/receipts; if runtime code or permissions change, increment that plugin version. An installed plugin whose version is unchanged must retain its existing verified enrollment receipt.
 
-The published release must be stable, not a prerelease. The release tag is the global pack release version (`v1.0.5`), not the RustCode core version. Each individual asset must match the running core exactly. Historical compatible assets stay available in their original releases. RustCode v0.3.4 and later use compatible release-history selection. Older clients that only look at the latest stable release may no longer find an older compatible asset; their existing bundled or cached packs remain a fallback. Verify the final core release before publishing. This producer change does not itself update installed clients.
+The published release must be stable, not a prerelease. The release tag is the global pack release version (`v1.0.6`), not the RustCode core version. Each individual asset must match the running core exactly. Historical compatible assets stay available in their original releases. RustCode v0.3.4 and later use compatible release-history selection. Older clients that only look at the latest stable release may no longer find an older compatible asset; their existing bundled or cached packs remain a fallback. Verify the final core release before publishing. This producer change does not itself update installed clients.
 
 ## Local verification
 
@@ -38,12 +38,12 @@ Requires Python 3.11 or newer (standard library only, no pip dependencies).
 
 ```sh
 python -B tests/test_build.py
-python -B tools/build.py validate --tag v1.0.5
-python -B tools/build.py build --tag v1.0.5 --output ../RustCode-Plugins-v1.0.5-assets
-python -B tools/build.py verify --tag v1.0.5 --output ../RustCode-Plugins-v1.0.5-assets
+python -B tools/build.py validate --tag v1.0.6
+python -B tools/build.py build --tag v1.0.6 --output ../RustCode-Plugins-v1.0.6-assets
+python -B tools/build.py verify --tag v1.0.6 --output ../RustCode-Plugins-v1.0.6-assets
 ```
 
-Choose a new output directory for each build; existing files are never overwritten. The scripts perform no network access, install, tag, push, or external publication. They reject invalid/duplicate JSON, missing/extra/locked keys, changed placeholders, unsafe characters, unexpected paths, incorrect IDs and versions, and invalid language-only or runtime manifests. With no optional runtime extensions, v1.0.5 has exactly 9 JSONs and 9 matching SHA-256 sidecars (18 language assets), with no duplicated previous-core assets. The historical v1.0.2 release retains all 54 assets covering three core versions. Each reviewed runtime extension adds a receipt, payload and manual-install ZIP with matching sidecars.
+Choose a new output directory for each build; existing files are never overwritten. The scripts perform no network access, install, tag, push, or external publication. They reject invalid/duplicate JSON, missing/extra/locked keys, changed placeholders, unsafe characters, unexpected paths, incorrect IDs and versions, and invalid language-only or runtime manifests. With no optional runtime extensions, v1.0.6 has exactly 9 JSONs and 9 matching SHA-256 sidecars (18 language assets), with no duplicated previous-core assets. The historical v1.0.2 release retains all 54 assets covering three core versions. Each reviewed runtime extension adds a receipt, payload and manual-install ZIP with matching sidecars.
 
 ## Maintainer workflow
 
@@ -54,7 +54,7 @@ Choose a new output directory for each build; existing files are never overwritt
 
 ## Optional official runtime extensions
 
-The v1.0.0 through v1.0.5 language-pack releases contain **no runtime extension packages**. Fixtures used by the tests are not release assets. Language pack updates still fetch only the matching individual JSON. To prepare a reviewed official extension later, place its distributable files in `official-runtime/<canonical-id>/` with `plugin.toml` at the root. IDs are lowercase ASCII letters, digits, `_` or `-`, at most 64 characters; built-in language IDs are reserved. The manifest's plugin version is independent of the global release tag. Both versions, and the core version, use canonical three-part decimal components from 0 to 65535.
+The v1.0.0 through v1.0.6 language-pack releases contain **no runtime extension packages**. Fixtures used by the tests are not release assets. Language pack updates still fetch only the matching individual JSON. To prepare a reviewed official extension later, place its distributable files in `official-runtime/<canonical-id>/` with `plugin.toml` at the root. IDs are lowercase ASCII letters, digits, `_` or `-`, at most 64 characters; built-in language IDs are reserved. The manifest's plugin version is independent of the global release tag. Both versions, and the core version, use canonical three-part decimal components from 0 to 65535.
 
 For an extension ID `sample-tool` targeting RustCode 1.0.0, the release producer emits:
 
